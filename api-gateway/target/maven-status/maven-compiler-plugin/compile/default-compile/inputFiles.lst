@@ -1,0 +1,4 @@
+/home/innocentkhaemba/Work/tezza-loan-application/api-gateway/src/main/java/com/tezza/gateway/ApiGatewayApplication.java
+/home/innocentkhaemba/Work/tezza-loan-application/api-gateway/src/main/java/com/tezza/gateway/security/AuthController.java
+/home/innocentkhaemba/Work/tezza-loan-application/api-gateway/src/main/java/com/tezza/gateway/security/JwtAuthFilter.java
+/home/innocentkhaemba/Work/tezza-loan-application/api-gateway/src/main/java/com/tezza/gateway/security/JwtService.java

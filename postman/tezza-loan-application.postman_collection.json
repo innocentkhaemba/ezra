@@ -1,0 +1,392 @@
+{
+  "info": {
+    "name": "Tezza Loan Application",
+    "description": "All APIs exposed through the api-gateway (http://localhost:8080).\n\nUsage:\n1. Run **Auth > Login (dev)** first — it stores a JWT in the `token` collection variable; every other request uses it automatically.\n2. The requests chain via test scripts. Create the two customers (eligible + low-limit), then run the **Loan lifecycle** folder.\n\nEligibility: a loan is disbursed immediately when `principal <= customer.loanLimit`; otherwise it is DECLINED and a not-eligible SMS is sent. There is no separate approve/disburse step.\n\nAll `/api/**` calls require `Authorization: Bearer {{token}}` (applied at collection level).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      { "key": "token", "value": "{{token}}", "type": "string" }
+    ]
+  },
+  "variable": [
+    { "key": "gateway", "value": "http://localhost:8080" },
+    { "key": "token", "value": "" },
+    { "key": "customerId", "value": "1" },
+    { "key": "lowLimitCustomerId", "value": "2" },
+    { "key": "productId", "value": "1" },
+    { "key": "loanId", "value": "1" },
+    { "key": "glCode", "value": "1000" }
+  ],
+  "item": [
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Login (dev)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const json = pm.response.json();",
+                  "pm.collectionVariables.set('token', json.token);",
+                  "pm.test('got a token', () => pm.expect(json.token).to.be.a('string').and.not.empty);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"teller1\",\n  \"roles\": \"USER\"\n}"
+            },
+            "url": {
+              "raw": "{{gateway}}/auth/login",
+              "host": ["{{gateway}}"],
+              "path": ["auth", "login"]
+            },
+            "description": "Dev-only token mint. Returns a signed JWT for any username; stored into the `token` variable by the test script."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Customers",
+      "item": [
+        {
+          "name": "List customers",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": { "raw": "{{gateway}}/api/customers", "host": ["{{gateway}}"], "path": ["api", "customers"] }
+          }
+        },
+        {
+          "name": "Create customer (eligible, limit 20000)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const json = pm.response.json();",
+                  "pm.collectionVariables.set('customerId', json.id);",
+                  "pm.test('created', () => pm.response.to.have.status(201));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fullName\": \"Asha Mwangi\",\n  \"msisdn\": \"254700111222\",\n  \"email\": \"asha@example.com\",\n  \"nationalId\": \"NID-0001\",\n  \"loanLimit\": 20000\n}"
+            },
+            "url": { "raw": "{{gateway}}/api/customers", "host": ["{{gateway}}"], "path": ["api", "customers"] },
+            "description": "Registers a customer with a loan limit of 20,000 and emits CustomerRegistered (welcome SMS). Stores the new id into `customerId`."
+          }
+        },
+        {
+          "name": "Create customer (low limit 5000)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const json = pm.response.json();",
+                  "pm.collectionVariables.set('lowLimitCustomerId', json.id);",
+                  "pm.test('created', () => pm.response.to.have.status(201));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fullName\": \"Frank Omondi\",\n  \"msisdn\": \"254700999111\",\n  \"email\": \"frank@example.com\",\n  \"nationalId\": \"NID-0006\",\n  \"loanLimit\": 5000\n}"
+            },
+            "url": { "raw": "{{gateway}}/api/customers", "host": ["{{gateway}}"], "path": ["api", "customers"] },
+            "description": "Low loan limit (5,000) — used to demonstrate a declined application. Stores id into `lowLimitCustomerId`."
+          }
+        },
+        {
+          "name": "Get customer",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": { "raw": "{{gateway}}/api/customers/{{customerId}}", "host": ["{{gateway}}"], "path": ["api", "customers", "{{customerId}}"] }
+          }
+        },
+        {
+          "name": "Update customer (incl. loanLimit)",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fullName\": \"Asha M. Mwangi\",\n  \"email\": \"asha.m@example.com\",\n  \"loanLimit\": 30000,\n  \"status\": \"ACTIVE\"\n}"
+            },
+            "url": { "raw": "{{gateway}}/api/customers/{{customerId}}", "host": ["{{gateway}}"], "path": ["api", "customers", "{{customerId}}"] }
+          }
+        },
+        {
+          "name": "Delete customer",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": { "raw": "{{gateway}}/api/customers/{{customerId}}", "host": ["{{gateway}}"], "path": ["api", "customers", "{{customerId}}"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Loan Products",
+      "item": [
+        {
+          "name": "List products",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": { "raw": "{{gateway}}/api/products", "host": ["{{gateway}}"], "path": ["api", "products"] }
+          }
+        },
+        {
+          "name": "Create product",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const json = pm.response.json();",
+                  "pm.collectionVariables.set('productId', json.id);",
+                  "pm.test('created', () => pm.response.to.have.status(201));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"PERSONAL-6\",\n  \"name\": \"Personal Loan 6m\",\n  \"interestRate\": 0.1500,\n  \"termMonths\": 6,\n  \"minAmount\": 1000.00,\n  \"maxAmount\": 200000.00,\n  \"repaymentFrequency\": \"MONTHLY\",\n  \"fees\": [\n    { \"name\": \"Processing Fee\", \"feeType\": \"PERCENT\", \"value\": 0.02 }\n  ]\n}"
+            },
+            "url": { "raw": "{{gateway}}/api/products", "host": ["{{gateway}}"], "path": ["api", "products"] },
+            "description": "interestRate is an annual fraction (0.15 = 15%). Stores the new id into `productId`."
+          }
+        },
+        {
+          "name": "Get product",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": { "raw": "{{gateway}}/api/products/{{productId}}", "host": ["{{gateway}}"], "path": ["api", "products", "{{productId}}"] }
+          }
+        },
+        {
+          "name": "Activate / deactivate product",
+          "request": {
+            "method": "PATCH",
+            "header": [],
+            "url": {
+              "raw": "{{gateway}}/api/products/{{productId}}/active?value=false",
+              "host": ["{{gateway}}"],
+              "path": ["api", "products", "{{productId}}", "active"],
+              "query": [{ "key": "value", "value": "false" }]
+            }
+          }
+        },
+        {
+          "name": "Delete product",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": { "raw": "{{gateway}}/api/products/{{productId}}", "host": ["{{gateway}}"], "path": ["api", "products", "{{productId}}"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Loan lifecycle",
+      "description": "Apply -> (auto-disburse if eligible) -> pay -> pay (clears). Eligibility = principal <= customer loanLimit. No approve/disburse steps.",
+      "item": [
+        {
+          "name": "Apply for loan (eligible -> auto-disburse)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const json = pm.response.json();",
+                  "pm.collectionVariables.set('loanId', json.id);",
+                  "pm.test('disbursed immediately', () => pm.expect(json.status).to.eql('DISBURSED'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"customerId\": {{customerId}},\n  \"productId\": {{productId}},\n  \"principal\": 12000\n}"
+            },
+            "url": { "raw": "{{gateway}}/api/loans", "host": ["{{gateway}}"], "path": ["api", "loans"] },
+            "description": "Principal 12,000 is within the 20,000 limit, so the loan is booked and disbursed immediately (status DISBURSED). Emits LoanBooked + LoanDisbursed -> accounting journal + booking/disbursement SMS. Stores `loanId`."
+          }
+        },
+        {
+          "name": "Apply for loan (not eligible -> declined)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const json = pm.response.json();",
+                  "pm.test('declined', () => pm.expect(json.status).to.eql('DECLINED'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"customerId\": {{lowLimitCustomerId}},\n  \"productId\": {{productId}},\n  \"principal\": 12000\n}"
+            },
+            "url": { "raw": "{{gateway}}/api/loans", "host": ["{{gateway}}"], "path": ["api", "loans"] },
+            "description": "Principal 12,000 exceeds the low-limit customer's 5,000 limit, so the application is DECLINED. Emits LoanDeclined -> not-eligible SMS. No journal is posted."
+          }
+        },
+        {
+          "name": "Get loan",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": { "raw": "{{gateway}}/api/loans/{{loanId}}", "host": ["{{gateway}}"], "path": ["api", "loans", "{{loanId}}"] }
+          }
+        },
+        {
+          "name": "Make payment (partial)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"amount\": 5000\n}" },
+            "url": { "raw": "{{gateway}}/api/loans/{{loanId}}/payments", "host": ["{{gateway}}"], "path": ["api", "loans", "{{loanId}}", "payments"] },
+            "description": "Allocates to outstanding interest first, then principal. Emits PaymentReceived."
+          }
+        },
+        {
+          "name": "Make payment (clear remaining)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"amount\": 9160\n}" },
+            "url": { "raw": "{{gateway}}/api/loans/{{loanId}}/payments", "host": ["{{gateway}}"], "path": ["api", "loans", "{{loanId}}", "payments"] },
+            "description": "Final payment. When outstanding hits zero the loan moves to CLEARED and emits LoanCleared. (Assumes principal 12000 @ 18% for 12m -> total 14160; adjust if you changed the product.)"
+          }
+        },
+        {
+          "name": "List loans",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": { "raw": "{{gateway}}/api/loans", "host": ["{{gateway}}"], "path": ["api", "loans"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Accounting",
+      "item": [
+        {
+          "name": "List GL accounts",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": { "raw": "{{gateway}}/api/gl-accounts", "host": ["{{gateway}}"], "path": ["api", "gl-accounts"] }
+          }
+        },
+        {
+          "name": "Get GL account by code",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": { "raw": "{{gateway}}/api/gl-accounts/{{glCode}}", "host": ["{{gateway}}"], "path": ["api", "gl-accounts", "{{glCode}}"] }
+          }
+        },
+        {
+          "name": "Create GL account",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"4200\",\n  \"name\": \"Penalty Income\",\n  \"type\": \"INCOME\"\n}"
+            },
+            "url": { "raw": "{{gateway}}/api/gl-accounts", "host": ["{{gateway}}"], "path": ["api", "gl-accounts"] },
+            "description": "type is one of ASSET, LIABILITY, EQUITY, INCOME, EXPENSE."
+          }
+        },
+        {
+          "name": "List journals",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": { "raw": "{{gateway}}/api/journals", "host": ["{{gateway}}"], "path": ["api", "journals"] }
+          }
+        },
+        {
+          "name": "Get journal",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": { "raw": "{{gateway}}/api/journals/1", "host": ["{{gateway}}"], "path": ["api", "journals", "1"] }
+          }
+        },
+        {
+          "name": "Post manual journal",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reference\": \"MANUAL-001\",\n  \"description\": \"Opening balance correction\",\n  \"entries\": [\n    { \"accountCode\": \"1000\", \"direction\": \"DEBIT\",  \"amount\": 1000.00 },\n    { \"accountCode\": \"4100\", \"direction\": \"CREDIT\", \"amount\": 1000.00 }\n  ]\n}"
+            },
+            "url": { "raw": "{{gateway}}/api/journals", "host": ["{{gateway}}"], "path": ["api", "journals"] },
+            "description": "Manually post a balanced journal (total debits must equal total credits)."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Gateway auth check",
+      "item": [
+        {
+          "name": "No token -> 401",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "GET",
+            "header": [],
+            "url": { "raw": "{{gateway}}/api/customers", "host": ["{{gateway}}"], "path": ["api", "customers"] },
+            "description": "Demonstrates the gateway rejecting unauthenticated requests."
+          }
+        }
+      ]
+    }
+  ]
+}

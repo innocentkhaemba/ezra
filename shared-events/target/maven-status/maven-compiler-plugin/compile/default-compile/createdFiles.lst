@@ -1,0 +1,8 @@
+com/tezza/events/LoanCleared.class
+com/tezza/events/LoanBooked.class
+com/tezza/events/CustomerRegistered.class
+com/tezza/events/DomainEvent.class
+com/tezza/events/LoanDisbursed.class
+com/tezza/events/Messaging.class
+com/tezza/events/PaymentReceived.class
+com/tezza/events/LoanDeclined.class

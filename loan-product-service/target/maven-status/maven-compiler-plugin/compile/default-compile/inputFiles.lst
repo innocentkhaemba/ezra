@@ -1,0 +1,8 @@
+/home/innocentkhaemba/Work/tezza-loan-application/loan-product-service/src/main/java/com/tezza/product/LoanProductServiceApplication.java
+/home/innocentkhaemba/Work/tezza-loan-application/loan-product-service/src/main/java/com/tezza/product/api/ApiExceptionHandler.java
+/home/innocentkhaemba/Work/tezza-loan-application/loan-product-service/src/main/java/com/tezza/product/api/LoanProductController.java
+/home/innocentkhaemba/Work/tezza-loan-application/loan-product-service/src/main/java/com/tezza/product/api/dto/ProductDtos.java
+/home/innocentkhaemba/Work/tezza-loan-application/loan-product-service/src/main/java/com/tezza/product/domain/LoanProduct.java
+/home/innocentkhaemba/Work/tezza-loan-application/loan-product-service/src/main/java/com/tezza/product/domain/ProductFee.java
+/home/innocentkhaemba/Work/tezza-loan-application/loan-product-service/src/main/java/com/tezza/product/repo/LoanProductRepository.java
+/home/innocentkhaemba/Work/tezza-loan-application/loan-product-service/src/main/java/com/tezza/product/service/LoanProductService.java

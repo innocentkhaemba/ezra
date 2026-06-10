@@ -1,0 +1,8 @@
+/home/innocentkhaemba/Work/tezza-loan-application/shared-events/src/main/java/com/tezza/events/CustomerRegistered.java
+/home/innocentkhaemba/Work/tezza-loan-application/shared-events/src/main/java/com/tezza/events/DomainEvent.java
+/home/innocentkhaemba/Work/tezza-loan-application/shared-events/src/main/java/com/tezza/events/LoanBooked.java
+/home/innocentkhaemba/Work/tezza-loan-application/shared-events/src/main/java/com/tezza/events/LoanCleared.java
+/home/innocentkhaemba/Work/tezza-loan-application/shared-events/src/main/java/com/tezza/events/LoanDeclined.java
+/home/innocentkhaemba/Work/tezza-loan-application/shared-events/src/main/java/com/tezza/events/LoanDisbursed.java
+/home/innocentkhaemba/Work/tezza-loan-application/shared-events/src/main/java/com/tezza/events/Messaging.java
+/home/innocentkhaemba/Work/tezza-loan-application/shared-events/src/main/java/com/tezza/events/PaymentReceived.java

@@ -1,0 +1,36 @@
+services:
+  postgres:
+    image: postgres:16
+    container_name: tezza-postgres
+    environment:
+      POSTGRES_USER: tezza
+      POSTGRES_PASSWORD: tezza
+      POSTGRES_DB: postgres
+    ports:
+      - "5433:5432"
+    volumes:
+      - ./infra/postgres-init:/docker-entrypoint-initdb.d
+      - tezza-pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U tezza"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  rabbitmq:
+    image: rabbitmq:3.13-management
+    container_name: tezza-rabbitmq
+    ports:
+      - "5673:5672"     # AMQP   (5672 is often already taken locally)
+      - "15673:15672"   # management UI
+    environment:
+      RABBITMQ_DEFAULT_USER: tezza
+      RABBITMQ_DEFAULT_PASS: tezza
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  tezza-pgdata:

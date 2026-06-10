@@ -1,0 +1,4 @@
+-------------------------------------------------------------------------------
+Test set: com.tezza.loan.service.LoanServiceTest
+-------------------------------------------------------------------------------
+Tests run: 9, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.896 s -- in com.tezza.loan.service.LoanServiceTest

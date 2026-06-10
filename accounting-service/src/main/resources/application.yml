@@ -1,0 +1,24 @@
+server:
+  port: 8083
+
+spring:
+  application:
+    name: accounting-service
+  datasource:
+    url: jdbc:postgresql://localhost:5433/accounting_db
+    username: tezza
+    password: tezza
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+  flyway:
+    enabled: true
+  rabbitmq:
+    host: localhost
+    port: 5673
+    username: tezza
+    password: tezza
+    listener:
+      simple:
+        default-requeue-rejected: false   # failed messages go to DLX / are dropped, not re-looped

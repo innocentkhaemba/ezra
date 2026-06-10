@@ -1,0 +1,12 @@
+com/tezza/product/api/dto/ProductDtos$FeeResponse.class
+com/tezza/product/api/LoanProductController.class
+com/tezza/product/api/dto/ProductDtos$CreateRequest.class
+com/tezza/product/api/dto/ProductDtos.class
+com/tezza/product/domain/ProductFee.class
+com/tezza/product/service/LoanProductService.class
+com/tezza/product/domain/LoanProduct.class
+com/tezza/product/api/ApiExceptionHandler.class
+com/tezza/product/api/dto/ProductDtos$FeeRequest.class
+com/tezza/product/repo/LoanProductRepository.class
+com/tezza/product/api/dto/ProductDtos$Response.class
+com/tezza/product/LoanProductServiceApplication.class

@@ -1,0 +1,17 @@
+/home/innocentkhaemba/Work/tezza-loan-application/loan-management-service/src/main/java/com/tezza/loan/LoanManagementServiceApplication.java
+/home/innocentkhaemba/Work/tezza-loan-application/loan-management-service/src/main/java/com/tezza/loan/api/ApiExceptionHandler.java
+/home/innocentkhaemba/Work/tezza-loan-application/loan-management-service/src/main/java/com/tezza/loan/api/LoanController.java
+/home/innocentkhaemba/Work/tezza-loan-application/loan-management-service/src/main/java/com/tezza/loan/api/dto/LoanDtos.java
+/home/innocentkhaemba/Work/tezza-loan-application/loan-management-service/src/main/java/com/tezza/loan/client/ClientConfig.java
+/home/innocentkhaemba/Work/tezza-loan-application/loan-management-service/src/main/java/com/tezza/loan/client/CustomerClient.java
+/home/innocentkhaemba/Work/tezza-loan-application/loan-management-service/src/main/java/com/tezza/loan/client/ProductClient.java
+/home/innocentkhaemba/Work/tezza-loan-application/loan-management-service/src/main/java/com/tezza/loan/domain/Loan.java
+/home/innocentkhaemba/Work/tezza-loan-application/loan-management-service/src/main/java/com/tezza/loan/domain/LoanStatus.java
+/home/innocentkhaemba/Work/tezza-loan-application/loan-management-service/src/main/java/com/tezza/loan/domain/LoanTransaction.java
+/home/innocentkhaemba/Work/tezza-loan-application/loan-management-service/src/main/java/com/tezza/loan/domain/RepaymentSchedule.java
+/home/innocentkhaemba/Work/tezza-loan-application/loan-management-service/src/main/java/com/tezza/loan/messaging/EventPublisher.java
+/home/innocentkhaemba/Work/tezza-loan-application/loan-management-service/src/main/java/com/tezza/loan/messaging/RabbitConfig.java
+/home/innocentkhaemba/Work/tezza-loan-application/loan-management-service/src/main/java/com/tezza/loan/repo/LoanRepository.java
+/home/innocentkhaemba/Work/tezza-loan-application/loan-management-service/src/main/java/com/tezza/loan/repo/LoanTransactionRepository.java
+/home/innocentkhaemba/Work/tezza-loan-application/loan-management-service/src/main/java/com/tezza/loan/service/LoanService.java
+/home/innocentkhaemba/Work/tezza-loan-application/loan-management-service/src/main/java/com/tezza/loan/service/ScheduleGenerator.java
